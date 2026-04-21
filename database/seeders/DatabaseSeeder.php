@@ -30,13 +30,16 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make('password'),
             ],
         );
+        $this->call(InstitutionSeeder::class);
 
-        $users = User::factory(149)->create();
+
+        if(!app()->environment('production'))
+        {
+            $users = User::factory(149)->create();
         $allUsers = User::query()->whereKeyNot($admin->id)->get();
 
         $professions = Profession::factory(120)->create();
         $categories = TrainingCategory::factory(120)->create();
-        $this->call(InstitutionSeeder::class);
         $institutions = Institution::query()->get();
 
         $trainers = collect(range(1, 120))->map(function () use ($professions) {
@@ -67,5 +70,6 @@ class DatabaseSeeder extends Seeder
             $training->trainees()->syncWithoutDetaching($traineeIds);
             $training->trainers()->syncWithoutDetaching($trainerIds);
         });
+        }
     }
 }
